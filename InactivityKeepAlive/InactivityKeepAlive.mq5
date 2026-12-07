@@ -1,9 +1,8 @@
 #property strict
-#property version "1.02"
+#property version "1.03"
 #include <Trade/Trade.mqh>
 
 input bool EnableTrading=false;
-input long ExpectedLogin=0;
 input ulong MagicNumber=708050701;
 input uint MaxSpreadPoints=25;
 input uint DeviationPoints=10;
@@ -18,31 +17,35 @@ ulong next_panel_update=0;
 CTrade trade;
 int lock_handle=INVALID_HANDLE;
 datetime next_attempt=0, next_close=0;
-string entry_guard;
-bool entry_halted=false;
+string entry_guard, active_server;
+long active_login=0;
 
 bool CorrectAccount()
 {
-   return AccountInfoInteger(ACCOUNT_LOGIN)==ExpectedLogin &&
+   return active_login>0 && active_server!="" &&
+          AccountInfoInteger(ACCOUNT_LOGIN)==active_login &&
+          AccountInfoString(ACCOUNT_SERVER)==active_server &&
           AccountInfoInteger(ACCOUNT_MARGIN_MODE)==ACCOUNT_MARGIN_MODE_RETAIL_HEDGING;
 }
 
 int OnInit()
 {
-   if(ExpectedLogin<=0 || MagicNumber==0 || MaxSpreadPoints==0 || !CorrectAccount())
+   active_login=AccountInfoInteger(ACCOUNT_LOGIN);
+   active_server=AccountInfoString(ACCOUNT_SERVER);
+   if(MagicNumber==0 || MaxSpreadPoints==0 || !CorrectAccount())
    {
-      Print("KeepAlive: set matching login and use a hedging account.");
+      Print("KeepAlive: an active hedging account and valid settings are required.");
       return INIT_PARAMETERS_INCORRECT;
    }
    // Exclusive handle across local terminals sharing Common/Files.
-   string filename=StringFormat("InactivityKeepAlive_%I64d.lock",ExpectedLogin);
+   string filename=StringFormat("InactivityKeepAlive_%I64d.lock",active_login);
    lock_handle=FileOpen(filename,FILE_READ|FILE_WRITE|FILE_BIN|FILE_COMMON);
    if(lock_handle==INVALID_HANDLE)
    {
       Print("KeepAlive: exclusive account lock unavailable, error ",GetLastError());
       return INIT_FAILED;
    }
-   entry_guard=StringFormat("IAKA_%I64d_%I64u",ExpectedLogin,MagicNumber);
+   entry_guard=StringFormat("IAKA_%I64d_%I64u",active_login,MagicNumber);
    trade.SetExpertMagicNumber(MagicNumber);
    trade.SetDeviationInPoints(DeviationPoints);
    trade.SetAsyncMode(false);
@@ -153,7 +156,7 @@ void UpdateActivityPanel()
       }
    }
    if(due!="" && !EnableTrading) due=(latest==0 || now-latest>=IntervalSeconds) ? "Fällig | Einstiege aus" : due+" | Aus";
-   PanelRow("Title",55,"InactivityKeepAlive v1.02  |  Serverzeit",clrWhite,10);
+   PanelRow("Title",55,"InactivityKeepAlive v1.03  |  Serverzeit",clrWhite,10);
    PanelRow("Elapsed",77,headline,ink,13);
    PanelRow("Last",105,last,clrWhiteSmoke,10);
    PanelRow("Due",126,due,clrWhiteSmoke,10);
