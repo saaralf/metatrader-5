@@ -1,10 +1,9 @@
 #property strict
-#property version "1.00"
+#property version "1.01"
 #include <Trade/Trade.mqh>
 
 input bool EnableTrading=false;
 input long ExpectedLogin=0;
-input string ExpectedServer="";
 input ulong MagicNumber=708050701;
 input uint MaxSpreadPoints=25;
 input uint DeviationPoints=10;
@@ -20,15 +19,14 @@ bool entry_halted=false;
 bool CorrectAccount()
 {
    return AccountInfoInteger(ACCOUNT_LOGIN)==ExpectedLogin &&
-          AccountInfoString(ACCOUNT_SERVER)==ExpectedServer &&
           AccountInfoInteger(ACCOUNT_MARGIN_MODE)==ACCOUNT_MARGIN_MODE_RETAIL_HEDGING;
 }
 
 int OnInit()
 {
-   if(ExpectedLogin<=0 || ExpectedServer=="" || MagicNumber==0 || MaxSpreadPoints==0 || !CorrectAccount())
+   if(ExpectedLogin<=0 || MagicNumber==0 || MaxSpreadPoints==0 || !CorrectAccount())
    {
-      Print("KeepAlive: set matching login/server and use a hedging account.");
+      Print("KeepAlive: set matching login and use a hedging account.");
       return INIT_PARAMETERS_INCORRECT;
    }
    // Exclusive handle across local terminals sharing Common/Files.

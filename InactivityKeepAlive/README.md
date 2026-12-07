@@ -5,7 +5,7 @@ Expert Advisor für Hedging-Konten. Nach sieben Tagen ohne ausgeführten Kauf od
 ## Installation
 
 1. `InactivityKeepAlive.ex5` in den MT5-Datenordner unter `MQL5/Experts` kopieren. Die `.mq5` ist der Quellcode für MetaEditor.
-2. Navigator aktualisieren, den EA auf genau einen Chart ziehen und `ExpectedLogin` und `ExpectedServer` einstellen. Die Magic Number muss für diesen EA reserviert sein.
+2. Navigator aktualisieren, den EA auf genau einen Chart ziehen und bei `ExpectedLogin` die MT5-Kontonummer einstellen. Der Broker-Server muss nicht eingetragen werden. Die Magic Number muss für diesen EA reserviert sein.
 3. Mit `EnableTrading=false` wird keine neue Order eröffnet; die Fälligkeit steht im Chart. Bereits offene eigene Positionen kann der EA weiterhin verwalten, wenn Algo-Handel erlaubt ist.
 4. Erst nach einem Demotest und nach Bestätigung der Brokerregeln `EnableTrading=true` und Algo-Handel einschalten. MT5 muss laufen und verbunden bleiben.
 
