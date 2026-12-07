@@ -9,6 +9,10 @@ Expert Advisor für Hedging-Konten. Nach sieben Tagen ohne ausgeführten Kauf od
 3. Mit `EnableTrading=false` wird keine neue Order eröffnet; die Fälligkeit steht im Chart. Bereits offene eigene Positionen kann der EA weiterhin verwalten, wenn Algo-Handel erlaubt ist.
 4. Erst nach einem Demotest und nach Bestätigung der Brokerregeln `EnableTrading=true` und Algo-Handel einschalten. MT5 muss laufen und verbunden bleiben.
 
+## Chart-Anzeige (ab v1.02)
+
+Das Panel links oben zeigt Tage, Stunden und Minuten seit dem letzten ausgeführten Kauf oder Verkauf auf dem gesamten Konto, dessen Zeitpunkt und den nächsten Fälligkeitstermin in Serverzeit. Ab Tag 6 wird die Anzeige gelb, ab Tag 8 rot. Das ist keine Bestätigung der Brokerfrist. Bei fehlender Verbindung oder nicht verfügbarer Historie wird kein erfundener Wert angezeigt. Das Panel prüft maximal 30 Tage Historie, funktioniert auch bei `EnableTrading=false` und lässt sich mit `ShowActivityPanel=false` ausblenden.
+
 `MaxSpreadPoints` und `DeviationPoints` sind in MT5-Punkten angegeben. Nach einem unklaren Orderergebnis bleibt der Einstieg gesperrt: Vor einer Entsperrung über MT5 → Globale Variablen (F3) offene Orders, Positionen und Brokerhistorie abgleichen. Nur die im Chart genannte Variable löschen.
 
 Eine Schließung nach genau fünf Sekunden und die Einhaltung der Brokerfrist sind nicht garantiert. Handelszeiten, Feiertage, Verbindungsprobleme und Orderablehnungen können Einstieg oder Ausstieg verzögern. Gebühren, Spread, Slippage und Kursverluste sind möglich. Der Broker muss bestätigen, dass der Kurztrade als Aktivität zählt und die Automatisierung erlaubt ist.
